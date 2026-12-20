@@ -119,7 +119,6 @@ fn text(ui: &egui::Ui, pos: Pos2, align: Align2, size: f32, color: Color32, s: i
         .text(pos, align, s, FontId::proportional(size), color);
 }
 
-/// Rectangle with its corners cut off.
 /// Rectangle with rounded corners, as a polygon so the bevel can follow it.
 fn rounded(rect: Rect, radius: f32) -> Vec<Pos2> {
     use std::f32::consts::FRAC_PI_2;

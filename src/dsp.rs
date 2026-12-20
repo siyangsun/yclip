@@ -7,7 +7,7 @@
 //! anything else in parallel.
 //!
 //! Math runs in f64: in f32 the `F(d) - F(d1)` difference cancels badly once the drive is high.
-//! ponytail: scalar, no SIMD. The benchmark is far under budget; vectorize if that changes.
+//! Scalar, no SIMD. The benchmark is far under budget; vectorize if that changes.
 
 /// Samples over which parameter changes are ramped.
 const BLOCK: usize = 64;
@@ -16,7 +16,7 @@ const BLOCK: usize = 64;
 const SILENCE: f32 = 1e-7;
 
 /// Knee tightening per unit of |x - x1| (measured at 48 kHz).
-/// ponytail: tuned by ear later; raise for more crack on transients.
+/// Tuned by ear; raise for more crack on transients.
 const BETA: f64 = 4.0;
 
 /// Bound on what the feedback and de-emphasis states carry. Above any musical level; it stops one
