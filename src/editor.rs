@@ -13,7 +13,7 @@ use std::sync::atomic::Ordering;
 
 const WIDTH: f32 = 640.0;
 const HEIGHT: f32 = 300.0;
-/// Layout is in WIDTH x HEIGHT points; this shrinks the window and everything in it.
+/// Layout is in WIDTH x HEIGHT points. The window is that size times this, and so is everything in it.
 const SCALE: f32 = 0.8;
 
 const BACKGROUND: Color32 = Color32::from_rgb(78, 81, 82);
@@ -71,7 +71,7 @@ impl Default for View {
 }
 
 pub(crate) fn default_state() -> Arc<EguiEditorState> {
-    EguiEditorState::from_size(LogicalSize::new(WIDTH * SCALE, HEIGHT * SCALE), SCALE)
+    EguiEditorState::from_size(LogicalSize::new(WIDTH, HEIGHT), SCALE)
 }
 
 pub struct App {
