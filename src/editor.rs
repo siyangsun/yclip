@@ -13,6 +13,9 @@ use std::sync::atomic::Ordering;
 
 const WIDTH: f32 = 640.0;
 const HEIGHT: f32 = 300.0;
+/// The layout is drawn in WIDTH x HEIGHT points and scaled by this, so the window is smaller.
+/// A layer transform, not egui's zoom: the zoom makes nice-plug-egui report the wrong size.
+const SCALE: f32 = 0.8;
 
 const BACKGROUND: Color32 = Color32::from_rgb(78, 81, 82);
 const SCREEN: Color32 = Color32::from_rgb(29, 32, 33);
@@ -69,7 +72,7 @@ impl Default for View {
 }
 
 pub(crate) fn default_state() -> Arc<EguiEditorState> {
-    EguiEditorState::from_size(LogicalSize::new(WIDTH, HEIGHT), 1.0)
+    EguiEditorState::from_size(LogicalSize::new(WIDTH * SCALE, HEIGHT * SCALE), 1.0)
 }
 
 pub struct App {
@@ -190,7 +193,7 @@ fn knob(
         if response.dragged() {
             let fine = ui.input(|i| i.modifiers.shift);
             let speed = if fine { 0.001 } else { 0.006 };
-            value = (value - response.drag_delta().y * speed).clamp(0.0, 1.0);
+            value = (value - response.drag_delta().y / SCALE * speed).clamp(0.0, 1.0);
             setter.set_parameter_normalized(param, value);
         }
         if response.drag_stopped() {
@@ -564,7 +567,8 @@ fn draw(ui: &mut egui::Ui, p: &YClipParams, setter: Option<&ParamSetter>, view: 
     let at = |x: f32, y: f32| origin + vec2(x, y);
     let area = |x0: f32, y0: f32, x1: f32, y1: f32| Rect::from_min_max(at(x0, y0), at(x1, y1));
 
-    ui.painter().rect_filled(ui.max_rect(), 0.0, BACKGROUND);
+    ui.painter()
+        .rect_filled(area(0.0, 0.0, WIDTH, HEIGHT), 0.0, BACKGROUND);
 
     // Header: name on the left, switches on the right, green rule underneath.
     ui.painter()
@@ -683,6 +687,9 @@ impl NiceEguiApp for App {
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut Frame) {
         let Some(gui) = &self.gui else { return };
         let setter = gui.param_setter();
+        ui.ctx()
+            .set_transform_layer(ui.layer_id(), egui::emath::TSTransform::from_scaling(SCALE));
+        ui.set_clip_rect(Rect::from_min_size(Pos2::ZERO, vec2(WIDTH, HEIGHT)));
 
         let reduction = f32::from_bits(self.meter.reduction.swap(0, Ordering::Relaxed));
         let level = f32::from_bits(self.meter.input.swap(0, Ordering::Relaxed));
