@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: linux, cmd: bundle }
+          - { os: windows-latest, name: windows, cmd: bundle }
+          - { os: macos-latest, name: macos, cmd: bundle-universal }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgl-dev libjack-dev libx11-xcb-dev libxcb1-dev \
+            libxcb-dri2-0-dev libxcb-icccm4-dev libxcb-cursor-dev libxkbcommon-dev libxkbcommon-x11-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-nice-plug --locked
+      - name: Bundle
+        run: |
+          crate=$(grep -m1 '^name' Cargo.toml | cut -d'"' -f2)
+          cargo nice-plug ${{ matrix.cmd }} "$crate" --release
+      # zip upload drops the executable bit on mac bundles, so tar first
+      - run: tar -C target/bundled -cf yclip-${{ matrix.name }}.tar .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yclip-${{ matrix.name }}
+          path: yclip-${{ matrix.name }}.tar
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,18 @@
+[package]
+name = "yclip"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# unsafe_flush_denormals: the spec requires FTZ/DAZ during process.
+nice-plug = { version = "0.4", features = ["unsafe_flush_denormals", "assert_process_allocs"] }
+# keyboard_focus_workaround: lets hosts deliver key presses to the text field.
+nice-plug-egui = { version = "0.6", features = ["keyboard_focus_workaround"] }
+egui = { version = "0.37", default-features = false, features = ["default_fonts"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
