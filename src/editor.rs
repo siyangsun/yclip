@@ -555,6 +555,13 @@ fn card(ui: &egui::Ui, rect: Rect, title: &str, note: Option<&str>) {
     );
 }
 
+/// One whole gesture: begin, set, end.
+fn set<P: Param>(setter: &ParamSetter, param: &P, value: P::Plain) {
+    setter.begin_set_parameter(param);
+    setter.set_parameter(param, value);
+    setter.end_set_parameter(param);
+}
+
 fn draw(ui: &mut egui::Ui, p: &YClipParams, setter: Option<&ParamSetter>, view: &View) {
     let origin = ui.max_rect().min;
     let at = |x: f32, y: f32| origin + vec2(x, y);
@@ -575,26 +582,20 @@ fn draw(ui: &mut egui::Ui, p: &YClipParams, setter: Option<&ParamSetter>, view: 
     if button(ui, area(394.0, 7.0, 442.0, 29.0), "2x", os_on)
         && let Some(setter) = setter
     {
-        setter.begin_set_parameter(&p.oversample);
-        setter.set_parameter(&p.oversample, !os_on);
-        setter.end_set_parameter(&p.oversample);
+        set(setter, &p.oversample, !os_on);
     }
 
     // The mastering/codec guard preset.
     if button(ui, area(450.0, 7.0, 550.0, 29.0), "-1 dB ceiling", false)
         && let Some(setter) = setter
     {
-        setter.begin_set_parameter(&p.ceiling);
-        setter.set_parameter(&p.ceiling, -1.0);
-        setter.end_set_parameter(&p.ceiling);
+        set(setter, &p.ceiling, -1.0);
     }
     let delta_on = p.delta.value();
     if button(ui, area(558.0, 7.0, 626.0, 29.0), "Delta", delta_on)
         && let Some(setter) = setter
     {
-        setter.begin_set_parameter(&p.delta);
-        setter.set_parameter(&p.delta, !delta_on);
-        setter.end_set_parameter(&p.delta);
+        set(setter, &p.delta, !delta_on);
     }
 
     // Left: one recessed bay holding the curve, the input history and the output meter.
